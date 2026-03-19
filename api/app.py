@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 import pickle
 import pandas as pd
 
@@ -9,20 +9,18 @@ model = pickle.load(open("model.pkl", "rb"))
 
 # Load dataset
 ratings = pd.read_csv("data/u.data", sep="\t", names=["user_id", "item_id", "rating", "timestamp"])
+known_users = set(ratings["user_id"].unique())
+all_items = ratings["item_id"].unique().tolist()
 
 @app.get("/")
 def home():
     return {"message": "Movie Recommender API is running"}
 
-from fastapi import HTTPException
-
 @app.get("/recommend/{user_id}")
 def recommend(user_id: int, top_n: int = 5):
     # Check user exists
-    if user_id not in ratings["user_id"].unique():
+    if user_id not in known_users:
         raise HTTPException(status_code=404, detail=f"User ID {user_id} not found")
-
-    all_items = ratings["item_id"].unique()
     predictions = []
 
     for item in all_items:
