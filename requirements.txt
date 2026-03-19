@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pandas
+numpy<2   # Important: avoid NumPy 2.x to prevent compatibility issues
+lightfm
+scipy
+scikit-surprise
